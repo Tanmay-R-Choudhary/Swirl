@@ -1,11 +1,14 @@
 package com.example.swirl.executor;
 
+import java.util.Optional;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
+import com.example.swirl.handler.SwirlHandler;
 import com.example.swirl.message.SwirlMessage;
+import com.example.swirl.message.SwirlMessageHandler;
 
 public class SwirlExecutor {
 
@@ -27,6 +30,30 @@ public class SwirlExecutor {
 	}
 
 	private void handle(SwirlMessage msg) {
-		System.out.println(msg);
+		Optional<SwirlHandler> msgHandler = msg.getHandler();
+		if (msgHandler.isEmpty()) {
+			return;
+		}
+
+		try {
+			SwirlMessage resp = msgHandler.get().handle(msg);
+			if (resp != null) {
+				SwirlMessageHandler.getInstance().respond(resp);
+			}
+		} catch (RuntimeException e) {
+			System.err.println("Error occured while processing msg=" + msg + " ex=" + e);
+		}
+	}
+
+	public void shutdown() {
+		executorService.shutdown();
+		try {
+			boolean result = executorService.awaitTermination(5, TimeUnit.SECONDS);
+			if (!result) {
+				executorService.shutdownNow();
+			}
+		} catch (InterruptedException e) {
+			System.err.println("Error occured while closing processing threads ex=" + e);
+		}
 	}
 }
