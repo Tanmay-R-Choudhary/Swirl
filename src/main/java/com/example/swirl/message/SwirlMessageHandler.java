@@ -38,6 +38,7 @@ public class SwirlMessageHandler {
 	public void respond(SwirlMessage msg) {
 		try {
 			System.out.println(mapper.writeValueAsString(msg));
+			System.out.flush();
 		} catch (IOException e) {
 			System.err.println("Error occured while writing line to STDOUT err=" + e);
 			System.exit(1);

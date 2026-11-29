@@ -17,10 +17,10 @@ public class SwirlMessageBody {
 	private SwirlMessageType type;
 
 	@JsonProperty("msg_id")
-	private String msgId;
+	private Integer msgId;
 
 	@JsonProperty("in_reply_to")
-	private String inReplyTo;
+	private Integer inReplyTo;
 
 	@JsonAnyGetter
 	private Map<String, Object> extra = new HashMap<>();
