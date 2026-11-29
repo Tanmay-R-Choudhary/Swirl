@@ -1,0 +1,29 @@
+package com.example.swirl.message;
+
+import java.util.HashMap;
+import java.util.Map;
+
+import com.fasterxml.jackson.annotation.JsonAnyGetter;
+import com.fasterxml.jackson.annotation.JsonAnySetter;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
+import lombok.Data;
+
+@Data
+public class SwirlMessageBody {
+	private SwirlMessageType type;
+
+	@JsonProperty("msg_id")
+	private String msgId;
+
+	@JsonProperty("in_reply_to")
+	private String inReplyTo;
+
+	@JsonAnyGetter
+	private Map<String, Object> extra = new HashMap<>();
+
+	@JsonAnySetter
+	public void set(String key, Object value) {
+		extra.put(key, value);
+	}
+}
