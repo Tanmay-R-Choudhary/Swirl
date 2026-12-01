@@ -9,6 +9,7 @@ import java.util.concurrent.TimeUnit;
 import com.example.swirl.handler.SwirlHandler;
 import com.example.swirl.message.SwirlMessage;
 import com.example.swirl.message.SwirlMessageHandler;
+import com.example.swirl.utils.SwirlMessageUtils;
 
 public class SwirlExecutor {
 
@@ -19,7 +20,8 @@ public class SwirlExecutor {
 			MIN_NUM_THREADS,
 			MAX_NUM_THREADS,
 			30, TimeUnit.SECONDS,
-			new ArrayBlockingQueue<Runnable>(100));;
+			new ArrayBlockingQueue<Runnable>(100),
+			new SwirlExecutorThreadFactory());;
 
 	public static SwirlExecutor getInstance() {
 		return instance;
@@ -30,7 +32,7 @@ public class SwirlExecutor {
 	}
 
 	private void handle(SwirlMessage msg) {
-		Optional<SwirlHandler> msgHandler = msg.getHandler();
+		Optional<SwirlHandler> msgHandler = SwirlMessageUtils.getHandler(msg);
 		if (msgHandler.isEmpty()) {
 			return;
 		}
