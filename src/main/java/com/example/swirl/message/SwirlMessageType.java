@@ -1,6 +1,7 @@
 package com.example.swirl.message;
 
 import com.example.swirl.handler.SwirlEchoHandler;
+import com.example.swirl.handler.SwirlGenerateHandler;
 import com.example.swirl.handler.SwirlHandler;
 import com.example.swirl.handler.SwirlInitHandler;
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -11,7 +12,11 @@ public enum SwirlMessageType {
 	INIT_OK("init_ok", null),
 
 	ECHO("echo", new SwirlEchoHandler()),
-	ECHO_OK("echo_ok", null);
+	ECHO_OK("echo_ok", null),
+
+	GENERATE("generate", new SwirlGenerateHandler()),
+	GENERATE_OK("generate_ok", null),
+	;
 
 	private String type;
 	private SwirlHandler handler;
