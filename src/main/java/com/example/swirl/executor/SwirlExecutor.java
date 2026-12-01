@@ -1,5 +1,6 @@
 package com.example.swirl.executor;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.ExecutorService;
@@ -38,7 +39,7 @@ public class SwirlExecutor {
 		}
 
 		try {
-			SwirlMessage resp = msgHandler.get().handle(msg);
+			List<SwirlMessage> resp = msgHandler.get().handle(msg);
 			if (resp != null) {
 				SwirlMessageHandler.getInstance().respond(resp);
 			}

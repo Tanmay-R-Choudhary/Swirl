@@ -23,4 +23,13 @@ public class SwirlMessage {
 
 		this.getBody().setMsgId(null);
 	}
+
+	@JsonIgnore
+	public SwirlMessage clone() {
+		SwirlMessage clone = new SwirlMessage();
+		clone.setSrc(src);
+		clone.setDest(dest);
+		clone.setBody(body.copyOf());
+		return clone;
+	}
 }

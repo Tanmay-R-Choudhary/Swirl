@@ -5,6 +5,7 @@ import java.util.Map;
 
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -28,5 +29,15 @@ public class SwirlMessageBody {
 	@JsonAnySetter
 	public void set(String key, Object value) {
 		extra.put(key, value);
+	}
+
+	@JsonIgnore
+	public SwirlMessageBody copyOf() {
+		SwirlMessageBody clone = new SwirlMessageBody();
+		clone.setType(type);
+		clone.setMsgId(msgId);
+		clone.setInReplyTo(inReplyTo);
+		clone.setExtra(new HashMap<String, Object>(extra));
+		return clone;
 	}
 }

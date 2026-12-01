@@ -8,7 +8,9 @@ import com.example.swirl.store.Swirl;
 import com.example.swirl.store.SwirlStore;
 
 public class SwirlInitHandler implements SwirlHandler {
-	public SwirlMessage handle(SwirlMessage msg) {
+	public List<SwirlMessage> handle(SwirlMessage req) {
+		SwirlMessage msg = req.clone();
+
 		String nodeId = msg.getBody().getExtra().get(Swirl.NODE_ID.value()).toString();
 		List<String> nodeIds = (List<String>) msg.getBody().getExtra().get(Swirl.NODE_IDS.value());
 
@@ -20,6 +22,6 @@ public class SwirlInitHandler implements SwirlHandler {
 
 		msg.presetResponse(SwirlMessageType.INIT_OK);
 
-		return msg;
+		return List.of(msg);
 	}
 }
