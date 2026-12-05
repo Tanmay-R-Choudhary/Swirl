@@ -11,7 +11,7 @@ Each node is a plain process that reads JSON messages from `stdin` and writes re
 - [x] Init handshake
 - [x] 1. Echo
 - [x] 2. Unique ID Generation
-- [ ] 3. Broadcast (a–e)
+- [x] 3. Broadcast (a–e)
 - [ ] 4. Grow-Only Counter
 - [ ] 5. Kafka-Style Log (a–c)
 - [ ] 6. Totally-Available Transactions (a–c)
@@ -24,6 +24,8 @@ Maelstrom ──JSON line──▶ stdin ─▶ SwirlMessageHandler ─▶ Swirl
                                                     SwirlMessageType ─▶ SwirlHandler
                                                               │
 Maelstrom ◀──JSON line(s)── stdout ◀──── replies ◀────────────────┘
+
+SwirlGossipMechanism (timer, every 100ms) ──gossip──▶ stdout ─▶ neighbours
 ```
 
 - **Message loop**: `SwirlMessageHandler` reads one JSON message per line and writes replies back. Logs go to `stderr` so `stdout` stays a clean protocol channel.
@@ -32,7 +34,9 @@ Maelstrom ◀──JSON line(s)── stdout ◀──── replies ◀──�
 - **Concurrency**: messages are handled on a thread pool, so a slow handler doesn't block reading the next message.
 - **Flexible message bodies**: only `type`, `msg_id` and `in_reply_to` are typed fields. Everything else is kept in a map via `@JsonAnySetter`, so each workload can add its own fields without touching the base model.
 - **Unique IDs**: `generate` replies with a [ULID](https://github.com/f4b6a3/ulid-creator). IDs are time-ordered and effectively collision-free, so nodes never need to coordinate, which keeps them available during network partitions.
-- **Node state**: node ID and cluster membership from `init` live in a thread-safe `SwirlStore`.
+- **Broadcast**: each node keeps a thread-safe set of the values it has seen. `broadcast` stores a value and acks, `read` returns everything seen so far, and `topology` records the node's neighbours.
+- **Gossip**: a background timer (`SwirlGossipMechanism`) sends up to 10 random known values to up to 2 random neighbours every 100ms, fire-and-forget with no acks. The `gossip` handler merges what it receives into its set. Merging is a set union, so duplicates and reordering are harmless, and because values keep being re-sent, a dropped message is covered by a later round.
+- **Node state**: node ID, cluster membership, neighbours and seen values live in a thread-safe `SwirlStore`.
 
 ## Running it
 
@@ -48,7 +52,13 @@ Point `run.sh` at your built jar, then run a workload:
 ./maelstrom test -w echo --bin /path/to/swirl/run.sh --node-count 1 --time-limit 10
 ```
 
-For example, the unique ID workload with partitions:
+Broadcast across five nodes:
+
+```bash
+./maelstrom test -w broadcast --bin /path/to/swirl/run.sh --node-count 5 --time-limit 20 --rate 10
+```
+
+The unique ID workload with partitions:
 
 ```bash
 ./maelstrom test -w unique-ids --bin /path/to/swirl/run.sh --time-limit 30 --rate 1000 --node-count 3 --availability total --nemesis partition
@@ -64,6 +74,7 @@ src/main/java/com/example/swirl/
 ├── message/            message model, type enum, stdin/stdout loop
 ├── handler/            one handler per message type
 ├── executor/           thread pool that runs handlers
+├── gossip/             periodic gossip to neighbours
 ├── utils/              handler lookup helpers
 └── store/              shared node state
 ```
