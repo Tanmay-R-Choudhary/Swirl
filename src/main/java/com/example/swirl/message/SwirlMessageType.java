@@ -1,7 +1,9 @@
 package com.example.swirl.message;
 
+import com.example.swirl.handler.SwirlBroadcastHandler;
 import com.example.swirl.handler.SwirlEchoHandler;
 import com.example.swirl.handler.SwirlGenerateHandler;
+import com.example.swirl.handler.SwirlGossipHandler;
 import com.example.swirl.handler.SwirlHandler;
 import com.example.swirl.handler.SwirlInitHandler;
 import com.example.swirl.handler.SwirlReadHandler;
@@ -24,6 +26,11 @@ public enum SwirlMessageType {
 
 	READ("read", new SwirlReadHandler()),
 	READ_OK("read_ok", null),
+
+	BROADCAST("broadcast", new SwirlBroadcastHandler()),
+	BROADCAST_OK("broadcast_ok", null),
+
+	GOSSIP("gossip", new SwirlGossipHandler()),
 	;
 
 	private String type;

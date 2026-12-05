@@ -11,7 +11,7 @@ public class SwirlReadHandler implements SwirlHandler {
 	public List<SwirlMessage> handle(SwirlMessage req) {
 		SwirlMessage msg = req.clone();
 		msg.presetResponse(SwirlMessageType.READ_OK);
-		msg.getBody().set(Swirl.MESSAGES.value(), SwirlStore.getInstance().get(Swirl.MESSAGES.value()));
+		msg.getBody().set(Swirl.MESSAGES, SwirlStore.getInstance().getMsgs());
 
 		return List.of(msg);
 	}

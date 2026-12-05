@@ -45,6 +45,7 @@ public class SwirlExecutor {
 			}
 		} catch (RuntimeException e) {
 			System.err.println("Error occured while processing msg=" + msg + " ex=" + e);
+			e.printStackTrace(System.err);
 		}
 	}
 
@@ -57,6 +58,7 @@ public class SwirlExecutor {
 			}
 		} catch (InterruptedException e) {
 			System.err.println("Error occured while closing processing threads ex=" + e);
+			e.printStackTrace(System.err);
 		}
 	}
 }

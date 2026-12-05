@@ -1,19 +1,9 @@
 package com.example.swirl.store;
 
-public enum Swirl {
-	NODE_ID("node_id"),
-	NODE_IDS("node_ids"),
-	NEIGHBORS("neighbors"),
-	MESSAGES("messages"),
-	;
-
-	private String k;
-
-	private Swirl(String k) {
-		this.k = k;
-	}
-
-	public String value() {
-		return k;
-	}
+public class Swirl {
+	public static final String NODE_ID = "node_id";
+	public static final String NODE_IDS = "node_ids";
+	public static final String NEIGHBORS = "neighbors";
+	public static final String MESSAGES = "messages";;
+	public static final String MESSAGE = "message";
 }

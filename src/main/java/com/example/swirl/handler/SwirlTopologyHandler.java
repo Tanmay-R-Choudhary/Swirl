@@ -1,6 +1,5 @@
 package com.example.swirl.handler;
 
-import java.util.Collections;
 import java.util.List;
 
 import com.example.swirl.message.SwirlMessage;
@@ -16,9 +15,9 @@ public class SwirlTopologyHandler implements SwirlHandler {
 		List<String> nodeNeighbors = (List<String>) msg
 				.getBody()
 				.getExtra()
-				.getOrDefault(Swirl.NODE_ID, Collections.emptyList());
+				.getOrDefault(Swirl.NODE_ID, List.of());
 
-		SwirlStore.getInstance().set(Swirl.NEIGHBORS.value(), nodeNeighbors);
+		SwirlStore.getInstance().set(Swirl.NEIGHBORS, nodeNeighbors);
 		return List.of(msg);
 	}
 }

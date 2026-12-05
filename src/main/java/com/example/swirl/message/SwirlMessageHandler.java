@@ -4,8 +4,6 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 import com.example.swirl.executor.SwirlExecutor;
 import com.fasterxml.jackson.databind.DeserializationFeature;
@@ -17,9 +15,6 @@ public class SwirlMessageHandler {
 	private static final BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
 	private static final ObjectMapper mapper = new ObjectMapper()
 			.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
-
-	// Swirl id: timestamp of when msg was sent
-	private static final Map<String, Long> outgoingRequests = new ConcurrentHashMap<String, Long>();
 
 	public static SwirlMessageHandler getInstance() {
 		return instance;
@@ -42,10 +37,6 @@ public class SwirlMessageHandler {
 	}
 
 	public void request(List<SwirlMessage> msgs) {
-		msgs.stream().forEach(msg -> {
-			outgoingRequests.putIfAbsent(msg.getSwirlId(), System.currentTimeMillis());
-		});
-
 		respond(msgs);
 	}
 
