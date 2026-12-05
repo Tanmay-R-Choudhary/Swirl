@@ -37,7 +37,6 @@ public class SwirlMessageBody {
 		clone.setType(type);
 		clone.setMsgId(msgId);
 		clone.setInReplyTo(inReplyTo);
-		clone.setExtra(new HashMap<String, Object>(extra));
 		return clone;
 	}
 }

@@ -4,6 +4,8 @@ import com.example.swirl.handler.SwirlEchoHandler;
 import com.example.swirl.handler.SwirlGenerateHandler;
 import com.example.swirl.handler.SwirlHandler;
 import com.example.swirl.handler.SwirlInitHandler;
+import com.example.swirl.handler.SwirlReadHandler;
+import com.example.swirl.handler.SwirlTopologyHandler;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonValue;
 
@@ -16,6 +18,12 @@ public enum SwirlMessageType {
 
 	GENERATE("generate", new SwirlGenerateHandler()),
 	GENERATE_OK("generate_ok", null),
+
+	TOPOLOGY("topology", new SwirlTopologyHandler()),
+	TOPOLOGY_OK("topology_ok", null),
+
+	READ("read", new SwirlReadHandler()),
+	READ_OK("read_ok", null),
 	;
 
 	private String type;
