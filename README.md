@@ -12,7 +12,7 @@ Each node is a plain process that reads JSON messages from `stdin` and writes re
 - [x] 1. Echo
 - [x] 2. Unique ID Generation
 - [x] 3. Broadcast (a–e)
-- [ ] 4. Grow-Only Counter
+- [ ] 4. Grow-Only Counter (in progress)
 - [ ] 5. Kafka-Style Log (a–c)
 - [ ] 6. Totally-Available Transactions (a–c)
 
@@ -26,6 +26,7 @@ Maelstrom ──JSON line──▶ stdin ─▶ SwirlMessageHandler ─▶ Swirl
 Maelstrom ◀──JSON line(s)── stdout ◀──── replies ◀────────────────┘
 
 SwirlGossipMechanism (timer, every 100ms) ──gossip──▶ stdout ─▶ neighbours
+                                          ◀─gossip_ok── (retry until acked)
 ```
 
 - **Message loop**: `SwirlMessageHandler` reads one JSON message per line and writes replies back. Logs go to `stderr` so `stdout` stays a clean protocol channel.
@@ -34,9 +35,10 @@ SwirlGossipMechanism (timer, every 100ms) ──gossip──▶ stdout ─▶ ne
 - **Concurrency**: messages are handled on a thread pool, so a slow handler doesn't block reading the next message.
 - **Flexible message bodies**: only `type`, `msg_id` and `in_reply_to` are typed fields. Everything else is kept in a map via `@JsonAnySetter`, so each workload can add its own fields without touching the base model.
 - **Unique IDs**: `generate` replies with a [ULID](https://github.com/f4b6a3/ulid-creator). IDs are time-ordered and effectively collision-free, so nodes never need to coordinate, which keeps them available during network partitions.
-- **Broadcast**: each node keeps a thread-safe set of the values it has seen. `broadcast` stores a value and acks, `read` returns everything seen so far, and `topology` records the node's neighbours.
-- **Gossip**: a background timer (`SwirlGossipMechanism`) sends up to 10 random known values to up to 2 random neighbours every 100ms, fire-and-forget with no acks. The `gossip` handler merges what it receives into its set. Merging is a set union, so duplicates and reordering are harmless, and because values keep being re-sent, a dropped message is covered by a later round.
-- **Node state**: node ID, cluster membership, neighbours and seen values live in a thread-safe `SwirlStore`.
+- **Broadcast**: `broadcast` stores a value and acks, `read` returns what the node has seen, and `topology` records the node's neighbours.
+- **Grow-only counter**: each `add` is stored as an event with a unique ID and a delta, rather than a running total. Nodes merge event sets by union and `read` sums them, so a duplicate delivery never double counts.
+- **Gossip**: every 100ms a node sends its new events to up to 2 random neighbours (when no topology is given, every other node is a neighbour) and keeps re-sending until each target replies with `gossip_ok`. Receivers ignore events they already hold, so retries are harmless. Once acked, the batch is considered fully gossiped and the next batch starts. Errors inside the timer are logged instead of silently stopping gossip.
+- **Node state**: `SwirlStore` holds the node ID, cluster membership and neighbours, plus events in three thread-safe stages: *incoming* (new, not yet gossiped), *gossiping* (the batch in flight) and *messages* (fully gossiped).
 
 ## Running it
 
@@ -56,6 +58,12 @@ Broadcast across five nodes:
 
 ```bash
 ./maelstrom test -w broadcast --bin /path/to/swirl/run.sh --node-count 5 --time-limit 20 --rate 10
+```
+
+Grow-only counter with partitions:
+
+```bash
+./maelstrom test -w g-counter --bin /path/to/swirl/run.sh --node-count 3 --rate 100 --time-limit 20 --nemesis partition
 ```
 
 The unique ID workload with partitions:
