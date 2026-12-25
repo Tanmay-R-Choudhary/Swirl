@@ -6,4 +6,6 @@ public class Swirl {
 	public static final String NEIGHBORS = "neighbors";
 	public static final String MESSAGES = "messages";;
 	public static final String MESSAGE = "message";
+	public static final String DELTA = "delta";
+	public static final String VALUE = "value";
 }

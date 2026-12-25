@@ -1,10 +1,12 @@
 package com.example.swirl.gossip;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import com.example.swirl.message.SwirlMessage;
 import com.example.swirl.message.SwirlMessageHandler;
@@ -20,10 +22,15 @@ import com.example.swirl.store.SwirlStore;
  */
 public class SwirlGossipMechanism {
 	private static final SwirlGossipMechanism instance = new SwirlGossipMechanism();
-	private static final long DELAY = 100;
+	private final long DELAY = 100;
 	private final ScheduledThreadPoolExecutor executor = new ScheduledThreadPoolExecutor(1);
+	private final Map<String, Boolean> hasResponded = new HashMap<String, Boolean>();
+	private List<SwirlMessage> lastGossip;
 
 	private SwirlGossipMechanism() {
+	}
+
+	public void start() {
 		executor.scheduleWithFixedDelay(() -> gossip(), DELAY, DELAY, TimeUnit.MILLISECONDS);
 	}
 
@@ -31,18 +38,34 @@ public class SwirlGossipMechanism {
 		return instance;
 	}
 
-	void gossip() {
-		List<Integer> randomMessages = nextRandomN(SwirlStore.getInstance().getMsgs(), 10);
-		if (randomMessages.size() == 0) {
-			// Don't do anything if havent gotten any messages
+	private void gossip() {
+		System.err.println("gossip start");
+
+		// Re-send gossip if any node has not replied
+		if (hasNotResponded() && lastGossip != null) {
+			System.err.println("hasResponded=" + hasResponded + " lastGossip=" + lastGossip);
+			SwirlMessageHandler.getInstance().request(lastGossip);
 			return;
 		}
 
-		List<String> randomNeighbors = nextRandomN(
-				(List<String>) SwirlStore
-						.getInstance()
-						.getOrDefault(Swirl.NEIGHBORS, List.of()),
-				2);
+		// If nodes have replied, then add gossiping to final messages and clear
+		// hasResponded and gossiping
+		hasResponded.clear();
+		List<String> gossipingMessages = SwirlStore.getInstance().setGossiping();
+		@SuppressWarnings("unchecked")
+		List<String> otherNodes = (List<String>) SwirlStore.getInstance().getOrDefault(Swirl.NODE_IDS,
+				List.of());
+		@SuppressWarnings("unchecked")
+		List<String> topologicalNeighbors = (List<String>) SwirlStore.getInstance()
+				.getOrDefault(Swirl.NEIGHBORS, otherNodes);
+		List<String> randomNeighbors = nextRandomN(topologicalNeighbors, 2);
+
+		if (gossipingMessages.isEmpty() || randomNeighbors.isEmpty()) {
+			// Don't do anything if havent gotten any messages or neighbors
+			System.err.println("Gossiping messages=" + gossipingMessages + " Random neighbors="
+					+ randomNeighbors);
+			return;
+		}
 
 		List<SwirlMessage> msgs = randomNeighbors
 				.stream()
@@ -50,26 +73,33 @@ public class SwirlGossipMechanism {
 					SwirlMessage msg = new SwirlMessage();
 					msg.setSrc(SwirlStore.getInstance().get(Swirl.NODE_ID).toString());
 					msg.setDest(n);
-					msg.getBody().set(Swirl.MESSAGES, randomMessages);
+					msg.getBody().set(Swirl.MESSAGES, gossipingMessages);
 					msg.getBody().setType(SwirlMessageType.GOSSIP);
 
 					return msg;
 				})
 				.toList();
 
+		lastGossip = msgs;
 		SwirlMessageHandler.getInstance().request(msgs);
+		System.err.println("hasResponded=" + hasResponded + " lastGossip=" + lastGossip);
 
 	}
 
-	// Source - https://stackoverflow.com/a/64041624
-	// Posted by Aldo Canepa, modified by community. See post 'Timeline' for change
-	// history
-	// Retrieved 2026-12-05, License - CC BY-SA 4.0
+	public void gotResponseFrom(String node) {
+		hasResponded.put(node, true);
+	}
+
+	private boolean hasNotResponded() {
+		return hasResponded.isEmpty() || hasResponded.values().contains(false);
+	}
 
 	public static <T> List<T> nextRandomN(List<T> list, int n) {
-		return Stream
-				.generate(() -> list.remove((int) (list.size() * Math.random())))
-				.limit(Math.min(list.size(), n))
-				.collect(Collectors.toList());
+		List<T> copy = new ArrayList<>(list);
+		Collections.shuffle(copy);
+
+		return copy.stream()
+				.limit(Math.min(copy.size(), n))
+				.toList();
 	}
 }

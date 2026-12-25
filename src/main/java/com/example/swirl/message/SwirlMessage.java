@@ -29,7 +29,7 @@ public class SwirlMessage {
 		SwirlMessage clone = new SwirlMessage();
 		clone.setSrc(src);
 		clone.setDest(dest);
-		clone.setBody(body.copyOf());
+		clone.setBody(body.clone());
 		return clone;
 	}
 }

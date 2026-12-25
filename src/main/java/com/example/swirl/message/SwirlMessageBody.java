@@ -32,7 +32,7 @@ public class SwirlMessageBody {
 	}
 
 	@JsonIgnore
-	public SwirlMessageBody copyOf() {
+	public SwirlMessageBody clone() {
 		SwirlMessageBody clone = new SwirlMessageBody();
 		clone.setType(type);
 		clone.setMsgId(msgId);

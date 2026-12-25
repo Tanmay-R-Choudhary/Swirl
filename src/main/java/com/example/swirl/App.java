@@ -1,6 +1,7 @@
 package com.example.swirl;
 
 import com.example.swirl.executor.SwirlExecutor;
+import com.example.swirl.gossip.SwirlGossipMechanism;
 import com.example.swirl.message.SwirlMessageHandler;
 
 public class App {
@@ -12,6 +13,7 @@ public class App {
         });
 
         System.err.println("Waiting for input");
+        SwirlGossipMechanism.getInstance().start();
         SwirlMessageHandler.getInstance().run();
     }
 }

@@ -13,6 +13,7 @@ public class SwirlInitHandler implements SwirlHandler {
 
 		String nodeId = req.getBody().getExtra().get(Swirl.NODE_ID).toString();
 		List<String> nodeIds = (List<String>) req.getBody().getExtra().get(Swirl.NODE_IDS);
+		nodeIds.remove(nodeId);
 
 		SwirlStore.getInstance().set(Swirl.NODE_ID, nodeId);
 		SwirlStore.getInstance().set(Swirl.NODE_IDS, nodeIds);

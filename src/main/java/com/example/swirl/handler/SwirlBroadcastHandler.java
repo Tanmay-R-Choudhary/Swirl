@@ -12,9 +12,9 @@ public class SwirlBroadcastHandler implements SwirlHandler {
 		SwirlMessage msg = req.clone();
 		msg.presetResponse(SwirlMessageType.BROADCAST_OK);
 
-		Integer m = (Integer) req.getBody().getExtra().get(Swirl.MESSAGE);
+		String m = (String) req.getBody().getExtra().get(Swirl.MESSAGE);
 		if (m != null) {
-			SwirlStore.getInstance().addMsg(m);
+			SwirlStore.getInstance().addIncomingMsg(m);
 		}
 
 		return List.of(msg);
