@@ -17,15 +17,18 @@ import com.example.swirl.store.SwirlStore;
 
 /*
  * The current implementation of the gossip protocol works like this:
- * Every 100ms a node will send at most 10 messages randomly to 2 random
- * neighbors without waiting for a response.
+ * Every 100ms a node will send all the unknown message it recieved
+ * after its last gossip transmission to two random neighbors. The node
+ * will continue to send the gossip untill all the nodes have ack'ed.
+ * After that is done, the transmitting set will be merged to the final set
+ * and the incoming set will begin transmission.
  *
  */
 public class SwirlGossipMechanism {
 	private static final SwirlGossipMechanism instance = new SwirlGossipMechanism();
 	private final long DELAY = 100;
 	private final ScheduledThreadPoolExecutor executor = new ScheduledThreadPoolExecutor(1);
-	private final Map<String, Boolean> hasResponded = new HashMap<String, Boolean>();
+	private final Map<String, Boolean> hasResponded = new ConcurrentHashMap<String, Boolean>();
 	private List<SwirlMessage> lastGossip;
 
 	private SwirlGossipMechanism() {
@@ -85,10 +88,10 @@ public class SwirlGossipMechanism {
 				.toList();
 
 		lastGossip = msgs;
-		SwirlMessageHandler.getInstance().request(msgs);
 		for (String node : randomNeighbors) {
 			hasResponded.put(node, false);
 		}
+		SwirlMessageHandler.getInstance().request(msgs);
 
 	}
 
