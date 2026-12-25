@@ -9,6 +9,7 @@ import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
 import com.example.swirl.message.SwirlMessage;
+import com.example.swirl.message.SwirlMessageBody;
 import com.example.swirl.message.SwirlMessageHandler;
 import com.example.swirl.message.SwirlMessageType;
 import com.example.swirl.store.Swirl;
@@ -31,7 +32,13 @@ public class SwirlGossipMechanism {
 	}
 
 	public void start() {
-		executor.scheduleWithFixedDelay(() -> gossip(), DELAY, DELAY, TimeUnit.MILLISECONDS);
+		executor.scheduleWithFixedDelay(() -> {
+			try {
+				gossip();
+			} catch (Exception e) {
+				e.printStackTrace(System.err);
+			}
+		}, DELAY, DELAY, TimeUnit.MILLISECONDS);
 	}
 
 	public static SwirlGossipMechanism getInstance() {
@@ -39,11 +46,8 @@ public class SwirlGossipMechanism {
 	}
 
 	private void gossip() {
-		System.err.println("gossip start");
-
 		// Re-send gossip if any node has not replied
 		if (hasNotResponded() && lastGossip != null) {
-			System.err.println("hasResponded=" + hasResponded + " lastGossip=" + lastGossip);
 			SwirlMessageHandler.getInstance().request(lastGossip);
 			return;
 		}
@@ -62,27 +66,29 @@ public class SwirlGossipMechanism {
 
 		if (gossipingMessages.isEmpty() || randomNeighbors.isEmpty()) {
 			// Don't do anything if havent gotten any messages or neighbors
-			System.err.println("Gossiping messages=" + gossipingMessages + " Random neighbors="
-					+ randomNeighbors);
 			return;
 		}
 
 		List<SwirlMessage> msgs = randomNeighbors
 				.stream()
 				.map(n -> {
+					SwirlMessageBody body = new SwirlMessageBody();
+					body.setType(SwirlMessageType.GOSSIP);
+					body.set(Swirl.MESSAGES, gossipingMessages);
+
 					SwirlMessage msg = new SwirlMessage();
 					msg.setSrc(SwirlStore.getInstance().get(Swirl.NODE_ID).toString());
 					msg.setDest(n);
-					msg.getBody().set(Swirl.MESSAGES, gossipingMessages);
-					msg.getBody().setType(SwirlMessageType.GOSSIP);
-
+					msg.setBody(body);
 					return msg;
 				})
 				.toList();
 
 		lastGossip = msgs;
 		SwirlMessageHandler.getInstance().request(msgs);
-		System.err.println("hasResponded=" + hasResponded + " lastGossip=" + lastGossip);
+		for (String node : randomNeighbors) {
+			hasResponded.put(node, false);
+		}
 
 	}
 
