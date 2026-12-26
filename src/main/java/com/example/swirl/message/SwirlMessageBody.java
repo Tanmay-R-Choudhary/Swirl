@@ -3,6 +3,7 @@ package com.example.swirl.message;
 import java.util.List;
 import java.util.Map;
 
+import com.example.swirl.log.PolledLogMessage;
 import com.example.swirl.store.Swirl;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -48,6 +49,24 @@ public class SwirlMessageBody {
 
 	@JsonProperty(Swirl.TOPOLOGY)
 	private Map<String, List<String>> topology;
+
+	@JsonProperty(Swirl.KEY)
+	private String key;
+
+	@JsonProperty(Swirl.MSG)
+	private Integer msg;
+
+	@JsonProperty(Swirl.OFFSET)
+	private Integer offset;
+
+	@JsonProperty(Swirl.OFFSETS)
+	private Map<String, Integer> offsets;
+
+	@JsonProperty(Swirl.MSGS)
+	private Map<String, List<PolledLogMessage>> msgs;
+
+	@JsonProperty(Swirl.KEYS)
+	private List<String> keys;
 
 	@JsonIgnore
 	public SwirlMessageBody clone() {
