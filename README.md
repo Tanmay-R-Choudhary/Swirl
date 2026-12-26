@@ -12,8 +12,8 @@ Each node is a plain process that reads JSON messages from `stdin` and writes re
 - [x] 1. Echo
 - [x] 2. Unique ID Generation
 - [x] 3. Broadcast (a–e)
-- [ ] 4. Grow-Only Counter (in progress)
-- [ ] 5. Kafka-Style Log (a–c)
+- [x] 4. Grow-Only Counter
+- [ ] 5. Kafka-Style Log (a–c): single-node (5a) done, multi-node (5b–5c) pending
 - [ ] 6. Totally-Available Transactions (a–c)
 
 ## How it works
@@ -33,11 +33,12 @@ SwirlGossipMechanism (timer, every 100ms) ──gossip──▶ stdout ─▶ ne
 - **Dispatch**: each `SwirlMessageType` (`init`, `echo`, `generate`, ...) is bound to a `SwirlHandler`. A new workload means a new type and a new handler.
 - **Handlers**: a handler takes the incoming message and returns a list of messages to send, so it can reply with zero, one or many. Replies are built from a copy of the request, so the original is never mutated.
 - **Concurrency**: messages are handled on a thread pool, so a slow handler doesn't block reading the next message.
-- **Flexible message bodies**: only `type`, `msg_id` and `in_reply_to` are typed fields. Everything else is kept in a map via `@JsonAnySetter`, so each workload can add its own fields without touching the base model.
+- **Typed message bodies**: `SwirlMessageBody` has a field for every protocol field (`key`, `offsets`, `delta`, ...). Null fields are left out of the JSON, so one class serves every workload. A custom serializer writes poll results as `[offset, msg]` pairs.
 - **Unique IDs**: `generate` replies with a [ULID](https://github.com/f4b6a3/ulid-creator). IDs are time-ordered and effectively collision-free, so nodes never need to coordinate, which keeps them available during network partitions.
 - **Broadcast**: `broadcast` stores a value and acks, `read` returns what the node has seen, and `topology` records the node's neighbours.
 - **Grow-only counter**: each `add` is stored as an event with a unique ID and a delta, rather than a running total. Nodes merge event sets by union and `read` sums them, so a duplicate delivery never double counts.
 - **Gossip**: every 100ms a node sends its new events to up to 2 random neighbours (when no topology is given, every other node is a neighbour) and keeps re-sending until each target replies with `gossip_ok`. Receivers ignore events they already hold, so retries are harmless. Once acked, the batch is considered fully gossiped and the next batch starts. Errors inside the timer are logged instead of silently stopping gossip.
+- **Kafka-style log**: each key has an append-only, in-memory log (`LogStore`). `send` appends a message and returns its offset, `poll` returns `[offset, msg]` pairs from the requested offsets, `commit_offsets` records the committed offset per key, and `list_committed_offsets` reads them back. Logs live on the node that received them and are not replicated yet, so this covers the single-node challenge.
 - **Node state**: `SwirlStore` holds the node ID, cluster membership and neighbours, plus events in three thread-safe stages: *incoming* (new, not yet gossiped), *gossiping* (the batch in flight) and *messages* (fully gossiped).
 
 ## Running it
@@ -58,6 +59,12 @@ Broadcast across five nodes:
 
 ```bash
 ./maelstrom test -w broadcast --bin /path/to/swirl/run.sh --node-count 5 --time-limit 20 --rate 10
+```
+
+Single-node Kafka-style log:
+
+```bash
+./maelstrom test -w kafka --bin /path/to/swirl/run.sh --node-count 1 --concurrency 2n --time-limit 20 --rate 1000
 ```
 
 Grow-only counter with partitions:
@@ -83,6 +90,8 @@ src/main/java/com/example/swirl/
 ├── handler/            one handler per message type
 ├── executor/           thread pool that runs handlers
 ├── gossip/             periodic gossip to neighbours
+├── log/                per-key append-only logs
+├── serializer/         custom JSON serializers
 ├── utils/              handler lookup helpers
 └── store/              shared node state
 ```
