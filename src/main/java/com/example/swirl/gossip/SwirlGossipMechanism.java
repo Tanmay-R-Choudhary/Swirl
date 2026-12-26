@@ -2,9 +2,9 @@ package com.example.swirl.gossip;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
@@ -77,7 +77,7 @@ public class SwirlGossipMechanism {
 				.map(n -> {
 					SwirlMessageBody body = new SwirlMessageBody();
 					body.setType(SwirlMessageType.GOSSIP);
-					body.set(Swirl.MESSAGES, gossipingMessages);
+					body.setMessages(gossipingMessages);
 
 					SwirlMessage msg = new SwirlMessage();
 					msg.setSrc(SwirlStore.getInstance().get(Swirl.NODE_ID).toString());

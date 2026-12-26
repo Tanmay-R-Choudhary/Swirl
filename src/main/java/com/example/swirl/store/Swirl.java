@@ -8,4 +8,9 @@ public class Swirl {
 	public static final String MESSAGE = "message";
 	public static final String DELTA = "delta";
 	public static final String VALUE = "value";
+	public static final String KEY = "key";
+	public static final String MSG = "msg";
+	public static final String ECHO = "echo";
+	public static final String ID = "id";
+	public static final String TOPOLOGY = "topology";
 }

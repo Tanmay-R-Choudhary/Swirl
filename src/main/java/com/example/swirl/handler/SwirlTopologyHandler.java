@@ -12,10 +12,10 @@ public class SwirlTopologyHandler implements SwirlHandler {
 		SwirlMessage msg = req.clone();
 		msg.presetResponse(SwirlMessageType.TOPOLOGY_OK);
 
-		List<String> nodeNeighbors = (List<String>) msg
+		List<String> nodeNeighbors = msg
 				.getBody()
-				.getExtra()
-				.getOrDefault(Swirl.NODE_ID, List.of());
+				.getTopology()
+				.getOrDefault(SwirlStore.getInstance().get(Swirl.NODE_ID), List.of());
 
 		SwirlStore.getInstance().set(Swirl.NEIGHBORS, nodeNeighbors);
 		return List.of(msg);

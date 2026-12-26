@@ -36,8 +36,21 @@ public enum SwirlMessageType {
 	ADD_OK("add_ok", null),
 
 	GOSSIP("gossip", new SwirlGossipHandler()),
-	GOSSIP_OK("gossip_ok", new SwirlGossipOKHandler());
-	;
+	GOSSIP_OK("gossip_ok", new SwirlGossipOKHandler()),
+
+	SEND("send", null),
+	SEND_OK("send_ok", null),
+
+	POLL("poll", null),
+	POLL_OK("poll_ok", null),
+
+	COMMIT_OFFSETS("commit_offsets", null),
+	COMMIT_OFFSETS_OK("commit_offsets_ok", null),
+
+	LIST_COMMIT_OFFSETS("list_commit_offsets", null),
+	LIST_COMMIT_OFFSETS_OK("list_commit_offsets_ok", null)
+
+	; // Keeping this on separate line for cleaner addition of types
 
 	private String type;
 	private SwirlHandler handler;

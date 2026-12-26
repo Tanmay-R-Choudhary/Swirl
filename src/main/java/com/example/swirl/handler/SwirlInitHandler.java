@@ -11,15 +11,12 @@ public class SwirlInitHandler implements SwirlHandler {
 	public List<SwirlMessage> handle(SwirlMessage req) {
 		SwirlMessage msg = req.clone();
 
-		String nodeId = req.getBody().getExtra().get(Swirl.NODE_ID).toString();
-		List<String> nodeIds = (List<String>) req.getBody().getExtra().get(Swirl.NODE_IDS);
+		String nodeId = req.getBody().getNodeId();
+		List<String> nodeIds = req.getBody().getNodeIds();
 		nodeIds.remove(nodeId);
 
 		SwirlStore.getInstance().set(Swirl.NODE_ID, nodeId);
 		SwirlStore.getInstance().set(Swirl.NODE_IDS, nodeIds);
-
-		msg.getBody().getExtra().remove(Swirl.NODE_ID);
-		msg.getBody().getExtra().remove(Swirl.NODE_IDS);
 
 		msg.presetResponse(SwirlMessageType.INIT_OK);
 

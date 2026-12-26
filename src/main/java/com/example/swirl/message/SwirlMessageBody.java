@@ -1,10 +1,9 @@
 package com.example.swirl.message;
 
-import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
-import com.fasterxml.jackson.annotation.JsonAnyGetter;
-import com.fasterxml.jackson.annotation.JsonAnySetter;
+import com.example.swirl.store.Swirl;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
@@ -23,13 +22,32 @@ public class SwirlMessageBody {
 	@JsonProperty("in_reply_to")
 	private Integer inReplyTo;
 
-	@JsonAnyGetter
-	private Map<String, Object> extra = new HashMap<>();
+	@JsonProperty(Swirl.DELTA)
+	private Integer delta;
 
-	@JsonAnySetter
-	public void set(String key, Object value) {
-		extra.put(key, value);
-	}
+	@JsonProperty(Swirl.MESSAGE)
+	private String message;
+
+	@JsonProperty(Swirl.MESSAGES)
+	private List<String> messages;
+
+	@JsonProperty(Swirl.ECHO)
+	private String echo;
+
+	@JsonProperty(Swirl.ID)
+	private String id;
+
+	@JsonProperty(Swirl.NODE_ID)
+	private String nodeId;
+
+	@JsonProperty(Swirl.NODE_IDS)
+	private List<String> nodeIds;
+
+	@JsonProperty(Swirl.VALUE)
+	private Integer value;
+
+	@JsonProperty(Swirl.TOPOLOGY)
+	private Map<String, List<String>> topology;
 
 	@JsonIgnore
 	public SwirlMessageBody clone() {
