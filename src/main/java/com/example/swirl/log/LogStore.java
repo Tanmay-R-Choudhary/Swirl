@@ -12,25 +12,30 @@ public class LogStore {
 	private final List<Integer> messages = new ArrayList<Integer>();
 	@Getter
 	@Setter
-	private int offset = -1;
-	@Getter
-	@Setter
-	private int commitedOffset = -1;
+	private volatile int commitedOffset = -1;
 
 	public LogStore(String name) {
 		this.name = name;
 	}
 
+	public int getOffset() {
+		return messages.size() - 1;
+	}
+
 	public int add(int msg) {
-		messages.add(msg);
-		return ++offset;
+		synchronized (messages) {
+			messages.add(msg);
+			return getOffset();
+		}
 	}
 
 	public List<PolledLogMessage> getMessages(int startOffset) {
 		List<PolledLogMessage> msgs = new ArrayList<PolledLogMessage>();
 
-		for (int i = startOffset; i < messages.size(); i++) {
-			msgs.add(new PolledLogMessage(i, messages.get(i)));
+		synchronized (messages) {
+			for (int i = startOffset; i < messages.size(); i++) {
+				msgs.add(new PolledLogMessage(i, messages.get(i)));
+			}
 		}
 
 		return List.copyOf(msgs);
